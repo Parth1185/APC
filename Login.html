@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Login to your account</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-image: url('https://www.informalnewz.com/wp-content/webp-express/webp-images/uploads/2025/02/20250125-WA-VANDE-BHARAT-TRAIN-0.jpg.webp');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      background-color: rgba(173, 156, 156, 0.85);
+      border-radius: 10px;
+    }
+
+    .auth-container h1 {
+      margin-bottom: 20px;
+      font-size: 24px;
+      color: blue;
+    }
+
+    .auth-container img.logo {
+      width: 120px;
+      margin-bottom: 20px;
+    }
+
+    .auth-container form {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .auth-container label {
+      font-size: 14px;
+      text-align: left;
+      margin-bottom: 5px;
+    }
+
+    .auth-container input {
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .auth-container button {
+      padding: 10px;
+      background-color: #1300e6;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .auth-container button:hover {
+      background-color: rgb(0, 5, 91);
+    }
+
+    .flash {
+      padding: 10px;
+      margin-bottom: 20px;
+      border-radius: 5px;
+      display: none;
+    }
+
+    .flash.success {
+      background-color: #02d009;
+      color: white;
+    }
+
+    .flash.error {
+      font-weight: bold;
+      color: red;
+    }
+
+    .loading-container {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .loading-container .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #1300e6;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 2s linear infinite;
+      margin: auto;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-container">
+    <img src="https://logos-world.net/wp-content/uploads/2020/11/IRCTC-Logo.png" alt="IRCTC Logo" class="logo">
+    <h1>Login to your account</h1>
+
+    <div id="error-message" class="flash error"></div>
+    <div id="success-message" class="flash success"></div>
+
+    <div class="loading-container" id="loading-container">
+      <div class="spinner"></div>
+      <p style="font-size:large;">Logging in...</p>
+    </div>
+
+    <form id="login-form">
+      <label for="username">Username</label>
+      <input type="text" id="username" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" required>
+
+      <button type="submit">Login</button>
+    </form>
+
+    <p>New user? <a href="signup.html">Register here</a></p>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('login-form');
+    const loadingContainer = document.getElementById('loading-container');
+    const errorBox = document.getElementById('error-message');
+    const successBox = document.getElementById('success-message');
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      loadingContainer.style.display = 'block';
+      loginForm.style.display = 'none';
+      errorBox.style.display = 'none';
+      successBox.style.display = 'none';
+
+      const credentials = {
+        username: document.getElementById('username').value,
+        password: document.getElementById('password').value
+      };
+
+
+      try {
+        const response = await fetch("http://localhost:5858/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(credentials)
+        });
+
+        loadingContainer.style.display = 'none';
+        loginForm.style.display = 'flex';
+
+if (response.ok) {
+  const result = await response.json();
+  successBox.innerText = "Login successful!";
+  successBox.style.display = 'block';
+
+  localStorage.setItem("token", result.token);
+  localStorage.setItem("username", result.username);
+  localStorage.setItem("name", result.name);
+  localStorage.setItem("userId", result.userId);
+  localStorage.setItem("isAdmin", result.isAdmin); 
+
+
+  setTimeout(() => {
+    if (result.isAdmin) {
+      window.location.href = "admin.html";
+    } else {
+      window.location.href = "dashboard.html";  
+    }
+  }, 1500);
+}
+
+        else {
+          errorBox.innerText = "Invalid username or password.";
+          errorBox.style.display = 'block';
+        }
+      } catch (err) {
+        loadingContainer.style.display = 'none';
+        errorBox.innerText = "Request failed: " + err;
+        errorBox.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+
+</html>

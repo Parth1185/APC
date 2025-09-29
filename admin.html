@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Portal - SafarMitra</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+  /* ---- Reset & Body ---- */
+  body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: #f1f5f9;
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* ---- Background & Overlay ---- */
+  .background-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: url('https://www.darjeelingtours.co.uk/uploads/2/5/9/9/25998565/01.jpg') no-repeat center center/cover;
+    z-index: 0;
+    filter: blur(4px) brightness(0.7);
+    transition: all 0.5s ease-in-out;
+  }
+  .overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1;
+  }
+
+  /* ---- Navbar ---- */
+  .navbar {
+    background: linear-gradient(90deg, #742a76 0%, #b05fc2 50%, #3762a9 100%);
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+    position: relative;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    animation: slideDown 0.8s ease;
+  }
+  @keyframes slideDown { from { transform: translateY(-100px); opacity: 0; } to { transform: translateY(0); opacity:1;} }
+
+  .navbar .left-logo { width: 160px; height: 70px; }
+  .navbar .center-content {
+    flex-grow: 1;
+    text-align: center;
+    font-family: Cambria, Georgia, serif;
+    font-size: 28px;
+    font-weight: bold;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.7);
+  }
+  .navbar .auth-links { display: flex; flex-direction: column; align-items: flex-end; }
+  .navbar .auth-links span {
+    font-size: 1.3rem; color: #fff9f9; margin-bottom: 6px;
+    font-weight: bold; text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+  }
+  .navbar .auth-links a {
+    color: black; margin-left: 10px; margin-right: 30px;
+    text-decoration: none; font-weight: bold; background: #ffec98;
+    padding: 0.75rem 1.5rem; font-size: 1rem; border-radius: 10px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+  .navbar .auth-links a:hover {
+    background: #fcff4e; transform: scale(1.05);
+  }
+
+  /* ---- Action Buttons ---- */
+  .actions {
+    margin-top: 140px;
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    z-index: 2;
+    flex-wrap: wrap;
+    animation: fadeIn 1s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-30px); } to { opacity:1; transform: translateY(0); } }
+
+  .button {
+    background-color: #8637df;
+    color: white;
+    padding: 1.3rem 2.5rem;
+    font-size: 1.3rem;
+    text-decoration: none;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .button::after {
+    content: '';
+    position: absolute;
+    width: 100%; height: 0;
+    left: 0; bottom: 0;
+    background: rgba(255,255,255,0.2);
+    transition: all 0.3s ease;
+  }
+  .button:hover::after { height: 100%; }
+  .button:hover { background-color: #0059b3; transform: scale(1.1); }
+
+.section {
+  margin: 2rem auto;
+  background: rgba(255,255,255,0.95);
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+  width: 95%;
+  max-width: 1200px;
+  display: none; /* keep hidden initially */
+  opacity: 0;     /* start hidden for fade-in */
+  transform: translateY(20px); /* start for fade-up */
+  transition: all 0.5s ease;
+}
+.section.active {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+  @keyframes fadeInUp { from { opacity:0; transform: translateY(20px);} to {opacity:1; transform: translateY(0);} }
+
+  table {
+    width: 100%; border-collapse: collapse; margin-top: 1rem; animation: fadeIn 0.8s ease;
+  }
+  th, td { border: 1px solid #ccc; padding: 0.8rem; text-align: left; }
+  th { background-color: #742a76; color: white; }
+  tbody tr:hover { background-color: #f0e6ff; transition: all 0.3s ease; }
+
+  input, select, button[type="submit"] { 
+    padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; 
+    border-radius: 8px; border: 1px solid #ccc; 
+    transition: all 0.3s ease;
+  }
+  input:focus, select:focus { border-color: #8637df; box-shadow: 0 0 5px #8637df; outline: none; }
+
+  footer {
+    text-align: center; padding: 1rem;
+    background: linear-gradient(90deg, #742a76 0%, #b05fc2 50%, #3762a9 100%);
+    color: white; margin-top: auto; z-index: 2; position: relative;
+    box-shadow: 0 -4px 10px rgba(0,0,0,0.3);
+  }
+
+  /* ---- Table Animations ---- */
+  tbody tr {
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+  tbody tr:hover {
+    background-color: #e0d4ff;
+    transform: scale(1.02);
+  }
+</style>
+</head>
+<body>
+
+<div class="background-container"></div>
+<div class="overlay"></div>
+
+<div class="navbar">
+  <img src="https://logos-world.net/wp-content/uploads/2020/11/IRCTC-Logo.png" alt="IRCTC Logo" class="left-logo"/>
+  <div class="center-content">Admin Portal - Railway Tickets</div>
+  <div class="auth-links" id="auth-links"></div>
+</div>
+
+<div class="actions">
+  <button class="button" onclick="showSection('trains')">Manage Trains</button>
+  <button class="button" onclick="showSection('tickets')">View All Tickets</button>
+  <button class="button" onclick="showSection('users')">View All Users</button>
+</div>
+
+<!-- Sections -->
+<div id="trains" class="section">
+  <h2>Manage Trains</h2>
+  <form id="add-train-form">
+    <input type="text" id="train-name" placeholder="Train Name" required>
+    <input type="text" id="train-number" placeholder="Train Number" required>
+    <input type="text" id="source" placeholder="Source" required>
+    <input type="text" id="destination" placeholder="Destination" required>
+    <input type="number" id="seats" placeholder="Seats" required>
+    <button type="submit" class="button">Add Train</button>
+  </form>
+  <table id="trains-table">
+    <thead><tr><th>Name</th><th>Number</th><th>Source</th><th>Destination</th><th>Seats</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div id="tickets" class="section">
+  <h2>All Booked Tickets</h2>
+  <table id="tickets-table">
+    <thead><tr><th>Ticket ID</th><th>User</th><th>Train</th><th>Seat</th><th>Date</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div id="users" class="section">
+  <h2>All Registered Users</h2>
+  <table id="users-table">
+    <thead><tr><th>User ID</th><th>Name</th><th>Username</th><th>Email</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<footer>&copy; 2025 Indian Railways Catering and Tourism Corporation (IRCTC)</footer>
+
+  <script>
+    async function loadAllTickets() {
+  const token = localStorage.getItem("token");
+  const res = await fetch("http://localhost:5858/api/tickets", {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+  const tickets = await res.json();
+  const tbody = document.querySelector("#tickets-table tbody");
+  tbody.innerHTML = "";
+
+  tickets.forEach(t => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${t.pnr}</td>
+        <td>${t.userId}</td>
+        <td>${t.trainId}</td>
+        <td>${t.seatNumber}</td>
+        <td>${t.fromTime}</td>
+        <td>${new Date(t.date).toLocaleDateString()}</td>
+      </tr>
+    `;
+  });
+}
+
+    const token = localStorage.getItem("token");
+    const username = localStorage.getItem("username");
+    const name = localStorage.getItem("name");
+    const userId = localStorage.getItem("userId");
+    const authLinks = document.getElementById("auth-links");
+
+    if (!token || !userId) window.location.href = "login.html";
+
+    fetch(`http://localhost:5858/auth/me/${userId}`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(user => {
+      if (!user.email.includes("@admin")) {
+        alert("Access denied. Admins only.");
+        window.location.href = "dashboard.html";
+      }
+      authLinks.innerHTML = `<span>Admin: ${user.name}</span> <a href="#" id="logout-btn">Logout</a>`;
+      document.getElementById("logout-btn").addEventListener("click", () => {
+        localStorage.clear();
+        window.location.href = "login.html";
+      });
+    });
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(sec => {
+    sec.classList.remove('active');
+  });
+  const section = document.getElementById(id);
+  section.classList.add('active');
+
+  if(id === 'trains') loadTrains();
+  if(id === 'tickets') loadTickets();
+  if(id === 'users') loadUsers();
+}
+
+
+    const addTrainForm = document.getElementById("add-train-form");
+    addTrainForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById("train-name").value,
+        number: document.getElementById("train-number").value,
+        source: document.getElementById("source").value,
+        destination: document.getElementById("destination").value,
+        seats: parseInt(document.getElementById("seats").value)
+      };
+      const res = await fetch("http://localhost:5858/api/trains", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify(data)
+      });
+      if(res.ok) { alert("Train added!"); loadTrains(); addTrainForm.reset(); }
+    });
+
+    async function loadTrains() {
+      const res = await fetch("http://localhost:5858/api/trains", { headers: { "Authorization": `Bearer ${token}` } });
+      const trains = await res.json();
+      const tbody = document.querySelector("#trains-table tbody");
+      tbody.innerHTML = "";
+      trains.forEach(t => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${t.name}</td>
+            <td>${t.number}</td>
+            <td>${t.source}</td>
+            <td>${t.destination}</td>
+            <td>${t.seats}</td>
+            <td><button onclick="deleteTrain('${t.id}')">Delete</button></td>
+          </tr>`;
+      });
+    }
+
+    async function deleteTrain(id) {
+      if(confirm("Delete this train?")) {
+        await fetch(`http://localhost:5858/api/trains/${id}`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        loadTrains();
+      }
+    }
+
+    // ==== Tickets ====
+    async function loadTickets() {
+      const res = await fetch("http://localhost:5858/api/tickets", { headers: { "Authorization": `Bearer ${token}` } });
+      const tickets = await res.json();
+      const tbody = document.querySelector("#tickets-table tbody");
+      tbody.innerHTML = "";
+      tickets.forEach(t => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${t.id}</td>
+            <td>${t.userName}</td>
+            <td>${t.trainName}</td>
+            <td>${t.seatNumber}</td>
+            <td>${new Date(t.date).toLocaleDateString()}</td>
+          </tr>`;
+      });
+    }
+
+    // ==== Users ====
+    async function loadUsers() {
+      const res = await fetch("http://localhost:5858/api/users");
+      const users = await res.json();
+      const tbody = document.querySelector("#users-table tbody");
+      tbody.innerHTML = "";
+      users.forEach(u => {
+        tbody.innerHTML += `<tr><td>${u.id}</td><td>${u.name}</td><td>${u.username}</td><td>${u.email}</td></tr>`;
+      });
+    }
+
+  </script>
+</body>
+</html>
+
+

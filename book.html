@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IRCTC Ticket Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-image: url('https://media.istockphoto.com/id/526277276/photo/indian-railway-station-at-night.jpg?s=612x612&w=0&k=20&c=ewTCV8dQ9Pk_wh1ME0-cIWJkzrUgHpqN-iYGaPbxCs4=');
+    background-size: cover;
+    background-position: center;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    color: #333;
+  }
+  #hd { color: #fff; font-size: 45px; text-shadow: 2px 2px 5px #000; }
+  .marquee-container { background:#1c1cff59; height: 110px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  fieldset { border: 2px solid #000; border-radius: 10px; padding: 30px; margin: 20px auto; max-width: 800px; width: 100%; background-color: rgba(134, 159, 174, 0.85); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.9); display: flex; flex-direction: column; gap: 20px; }
+  fieldset h2 { font-size: 2rem; text-align: center; color: #300404; margin: 0; }
+  .form-group { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+  label { width: 160px; font-weight: bold; font-size: 1.1rem; color: #141414; }
+  input[type="text"], input[type="number"], input[type="date"], input[type="tel"], select { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; background-color: #e6e6e6; transition: background-color 0.3s ease; }
+  input:focus, select:focus { background-color: #d0d0d0; border-color: #1a003e; outline: none; }
+  .form-buttons { display: flex; justify-content: center; gap: 30px; margin-top: 36px; }
+  .go-back-button, .submit-button { padding: 12px 30px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.3s ease, transform 0.2s ease; max-width: 220px; width: 100%; }
+  .go-back-button { background: red; color: white; }
+  .go-back-button:hover { background: #650000; transform: translateY(-2px); } .go-back-button:active { transform: translateY(0); }
+  .submit-button { background: green; color: white; }
+  .submit-button:hover { background: #014d1a; transform: translateY(-2px); } .submit-button:active { transform: translateY(0); }
+  .search-container { position: relative; flex: 1; }
+  .search-dropdown { position: absolute; top: 100%; left: 0; right: 0; background: #8c6ea4; border: 1px solid #ccc; border-top: none; max-height: 200px; overflow-y: auto; display: none; z-index: 1000; }
+  .search-dropdown.show { display: block; }
+  .dropdown-item { padding: 10px; cursor: pointer; }
+  .dropdown-item:hover { background: #6b2e7a; color: white; }
+  .error-text { color: #c02323; font-weight: bold; font-size: 0.9rem; margin-left: 8px; }
+  @media (max-width: 576px) { .form-group { flex-direction: column; align-items: flex-start; } label { width: 100%; } fieldset { padding: 20px; } .form-buttons { flex-direction: column; gap: 15px; } #hd { font-size: 1.8rem; } }
+</style>
+</head>
+<body>
+
+<div class="ticket-booking">
+  <div class="marquee-container">
+    <marquee behavior="scroll" direction="left" scrollamount="8"><h1 id="hd">WELCOME TO IRCTC RAILWAY TICKET BOOKING PORTAL</h1></marquee>
+  </div>
+
+  <form autocomplete="off">
+    <fieldset>
+      <h2>Passenger Details</h2>
+      <div class="form-group"><label for="passengerName">Name:</label><input type="text" id="passengerName" required placeholder="Enter name"/></div>
+      <div class="form-group"><label for="age">Age:</label><input type="number" id="age" min="1" max="90" required/></div>
+      <div class="form-group"><label for="gender">Gender:</label><select id="gender" required><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="form-group"><label for="mobile">Mobile:</label><input type="tel" id="mobile" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile"/></div>
+    </fieldset>
+
+    <fieldset>
+      <h2>Travel Details</h2>
+      <div class="form-group"><label for="date">Journey Date:</label><input type="date" id="date" required/><span id="date-error" class="error-text" style="display:none;">Date cannot be in the past</span></div>
+      <div class="form-group search-container"><label for="origin">Origin:</label><input type="text" id="origin" placeholder="Station name/code" required/><input type="hidden" id="origin-code"/><div class="search-dropdown" id="origin-dropdown"></div></div>
+      <div class="form-group search-container"><label for="destination">Destination:</label><input type="text" id="destination" placeholder="Station name/code" required/><input type="hidden" id="destination-code"/><div class="search-dropdown" id="destination-dropdown"></div></div>
+      <div class="form-group"><label for="Train">Train:</label><select id="Train" required><option value="">Choose Train</option></select><input type="hidden" id="train-number"/><span id="train-info"></span></div>
+      <div class="form-group"><label for="Class">Class:</label><select id="Class" required><option value="">Choose Class</option></select></div>
+    </fieldset>
+
+    <div class="form-buttons"><button type="button" class="go-back-button" onclick="window.location.href='dashboard.html'">Go Back</button><button type="submit" class="submit-button">Book Ticket</button></div>
+  </form>
+</div>
+
+<script>
+  const token = localStorage.getItem("token");
+  if(!token){ alert("Please login first"); window.location.href="login.html"; }
+
+  const stations=[
+    {name:'MUMBAI CENTRAL',code:'BCT'},{name:'NEW DELHI',code:'NDLS'},
+    {name:'CHENNAI CENTRAL',code:'MAS'},{name:'BANGALORE CITY JUNCTION',code:'SBC'},
+    {name:'HOWRAH JUNCTION',code:'HWH'},{name:'HYDERABAD DECCAN',code:'HYB'},
+    {name:'PUNE JUNCTION',code:'PUNE'},{name:'AHMEDABAD JUNCTION',code:'ADI'},
+    {name:'JAIPUR JUNCTION',code:'JP'},{name:'LUCKNOW CHARBAGH NR',code:'LKO'},
+    {name:'BHOPAL JUNCTION',code:'BPL'},{name:'NAGPUR JUNCTION',code:'NGP'},
+    {name:'PATNA JUNCTION',code:'PNBE'},{name:'KANPUR CENTRAL',code:'CNB'},
+    {name:'VADODARA JUNCTION',code:'BRC'},{name:'SURAT',code:'ST'},
+    {name:'INDORE JUNCTION BG',code:'INDB'},{name:'COIMBATORE JUNCTION',code:'CBE'}
+  ];
+
+  function filterStations(type){
+    const input=document.getElementById(type),dropdown=document.getElementById(type+"-dropdown");
+    const searchTerm=(input.value||'').toLowerCase();
+    dropdown.innerHTML=''; if(!searchTerm){ dropdown.classList.remove('show'); return; }
+    const filtered=stations.filter(s=>s.name.toLowerCase().includes(searchTerm)||s.code.toLowerCase().includes(searchTerm));
+    filtered.forEach(st=>{
+      const div=document.createElement('div'); div.textContent=`${st.name} (${st.code})`;
+      div.onclick=()=>selectStation(type,st); div.classList.add('dropdown-item'); dropdown.appendChild(div);
+    });
+    dropdown.classList.toggle('show',filtered.length>0);
+  }
+
+  function selectStation(type,station){
+    const input=document.getElementById(type),otherType=type==='origin'?'destination':'origin';
+    const otherInput=document.getElementById(otherType);
+    if(otherInput.value===station.name){ alert('Source and destination cannot be same'); input.value=''; return; }
+    input.value=station.name; document.getElementById(type+"-dropdown").classList.remove('show'); fetchTrains();
+  }
+
+  document.getElementById('origin').addEventListener('input',()=>filterStations('origin'));
+  document.getElementById('destination').addEventListener('input',()=>filterStations('destination'));
+  document.addEventListener('click',e=>{ if(!e.target.closest('.search-container')) document.querySelectorAll('.search-dropdown').forEach(d=>d.classList.remove('show')); });
+
+  const dateInput=document.getElementById('date'); 
+  const dateError=document.getElementById('date-error'); 
+  const today=new Date().toISOString().split('T')[0]; dateInput.setAttribute('min',today);
+  dateInput.addEventListener('change',()=>{ if(dateInput.value<today){ dateError.style.display='inline'; dateInput.value=''; } else { dateError.style.display='none'; fetchTrains(); } });
+
+  async function fetchTrains(){
+    const origin=document.getElementById('origin').value;
+    const destination=document.getElementById('destination').value;
+    const date=document.getElementById('date').value;
+    const trainInfo=document.getElementById('train-info');
+    const trainSelect=document.getElementById('Train');
+    trainSelect.innerHTML='<option value="">Choose Train</option>'; trainInfo.textContent='';
+    if(!origin||!destination||!date) return;
+    trainInfo.textContent='Searching trains...';
+    try{
+      const res=await fetch(`http://localhost:5858/api/train/getTrainOn?from=${origin}&to=${destination}&date=${date}`);
+      const data=await res.json();
+      if(!data.success||!data.data.length){ trainInfo.textContent='No trains found'; return; }
+data.data.forEach(t => {
+  const opt = document.createElement('option');
+  opt.value = t.train_name;
+  opt.textContent = `${t.train_no} : ${t.train_name}`;
+  opt.dataset.trainNumber = t.train_no;
+  trainSelect.appendChild(opt);
+});
+
+      trainInfo.textContent=`${data.data.length} trains found`;
+    }catch(err){ console.error(err); trainInfo.textContent='Error fetching trains'; }
+  }
+
+  const availableClasses=["SL","2A","3A","1A","CC","EC"];
+  function populateClasses(){ 
+    const clsSelect=document.getElementById('Class'); clsSelect.innerHTML='<option value="">Choose Class</option>'; 
+    availableClasses.forEach(c=>{ const opt=document.createElement('option'); opt.value=c; opt.textContent=c; clsSelect.appendChild(opt); }); 
+  }
+  document.getElementById('Train').addEventListener('change',()=>{ 
+    const sel=document.getElementById('Train').selectedOptions[0]; 
+    document.getElementById('train-number').value=sel.dataset.trainNumber||''; 
+    populateClasses(); 
+  });
+  populateClasses();
+
+document.querySelector('form').addEventListener('submit', async e => {
+  e.preventDefault();
+
+const userId = localStorage.getItem("userId");
+if (!userId) {
+  alert("Please login again");
+  window.location.href = "login.html";
+  return;
+}
+
+
+  const name = document.getElementById('passengerName').value.trim();
+  const age = parseInt(document.getElementById('age').value);
+  const gender = document.getElementById('gender').value;
+  const mobile = document.getElementById('mobile').value.trim();
+  const origin = document.getElementById('origin').value.trim();
+  const destination = document.getElementById('destination').value.trim();
+  const train = document.getElementById('Train').value;
+  const trainNumber = document.getElementById('train-number').value;
+  const travelClass = document.getElementById('Class').value;
+  const date = document.getElementById('date').value;
+
+  if (!name || !age || !gender || !mobile || !origin || !destination || !train || !trainNumber || !travelClass || !date) {
+    alert('Please fill all fields');
+    return;
+  }
+  if (origin === destination) {
+    alert('Origin and destination cannot be same');
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:5858/api/tickets/book", {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json", 
+        "Authorization": `Bearer ${token}` 
+      },
+      body: JSON.stringify({
+userId: userId,
+        passengerName: name,
+        age,
+        gender,
+        mobile,
+        dateOfJourney: date,
+        fromStation: origin,
+        toStation: destination,
+        trainName: train,
+        trainNumber,
+        travelClass
+      })
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      alert(`🎉 Ticket Booked!\nPassenger: ${data.ticket.passengerName}\nPNR: ${data.ticket.pnr}`);
+      window.location.href = "history.html";
+    } else {
+      alert(data.message || "Booking failed");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Something went wrong");
+  }
+});
+
+</script>
+
+</body>
+</html>

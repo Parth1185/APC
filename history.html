@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Your Tickets</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: url('https://im.rediff.com/news/2019/feb/16vande-bharat-train18.jpg') no-repeat center center fixed;
+      background-size: cover;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .navbar {
+      background: rgba(0, 51, 102, 0.9);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .nav-left img {
+      height: 65px;
+    }
+
+    .center-content {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-right a {
+      color: white;
+      margin: 0 12px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .nav-right a:hover {
+      text-decoration: underline;
+    }
+
+    h1 {
+      text-align: center;
+      color: #fff;
+      text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.7);
+      font-size: 2.7rem;
+      margin-bottom: 2rem;
+    }
+
+    .ticket {
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+      padding: 25px;
+      margin: 20px auto;
+      max-width: 900px;
+      animation: fadeIn 0.6s ease;
+      transition: transform 0.3s ease;
+    }
+
+    .ticket:hover {
+      transform: scale(1.015);
+    }
+
+    .ticket-content {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .ticket-info {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .ticket-info p {
+      margin: 8px 0;
+      font-size: 1.2rem;
+      color: #18001e;
+      text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .ticket-info p strong {
+      color: #002f36;
+      font-weight: bold;
+    }
+
+    .cancel-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #b42a2d;
+      color: rgb(255, 230, 0);
+      font-weight: bolder;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .cancel-btn:hover {
+      background: #5a1111;
+    }
+
+    .book-btn {
+      margin: 40px auto 0;
+      display: block;
+      padding: 12px 28px;
+      background-color: #5023b3;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .book-btn:hover {
+      background-color: #12004a;
+      color: #c0ffee;
+    }
+
+    .no-tickets {
+      text-align: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #ff0000;
+      text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
+      margin-top: 50px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="dashboard.html"><img src="https://logos-world.net/wp-content/uploads/2020/11/IRCTC-Logo.png" alt="IRCTC Logo" /></a>
+    </div>
+    <div class="center-content">Railway Ticket Booking</div>
+    <div class="nav-right">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <h1>Your Booked Tickets</h1>
+
+  <div id="tickets-container"></div>
+
+  <form action="book.html" method="GET">
+    <button type="submit" class="book-btn">Book New Ticket</button>
+  </form>
+
+<script>
+const token = localStorage.getItem("token");
+const userId = localStorage.getItem("userId");
+
+if (!token || !userId) {
+  alert("Please login first.");
+  window.location.href = "login.html";
+}
+
+function logout() {
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+function formatTicketDate(ticket) {
+  const dateObj = new Date(ticket.dateOfJourney);
+  if (isNaN(dateObj)) return "Invalid Date";
+
+  const day = String(dateObj.getDate()).padStart(2, '0');
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const year = dateObj.getFullYear();
+
+  return `${day}/${month}/${year}  -> ${ticket.fromTime}`;
+}
+
+async function fetchTickets() {
+  try {
+    const res = await fetch(`http://localhost:5858/api/tickets/user/${userId}`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error('Failed to fetch tickets');
+
+    const tickets = await res.json();
+    const container = document.getElementById('tickets-container');
+    container.innerHTML = '';
+
+    if (!tickets.length) {
+      container.innerHTML = `<p class="no-tickets">No tickets booked yet.</p>`;
+      return;
+    }
+
+    tickets.forEach(ticket => {
+      const ticketId = ticket.id || ticket._id;
+      const div = document.createElement('div');
+      div.classList.add('ticket');
+      div.id = `ticket-${ticketId}`; 
+      div.innerHTML = `
+        <div class="ticket-content">
+          <div class="ticket-info">
+            <p><strong>👤 Passenger:</strong> ${ticket.passengerName} (${ticket.age}, ${ticket.gender})</p>
+            <p><strong>🧾 PNR:</strong> ${ticket.pnr}</p>
+            <p><strong>🚆 Train:</strong> ${ticket.trainNumber} : ${ticket.trainName}</p>
+            <p><strong>📍 From:</strong> ${ticket.fromStation}</p>
+            <p><strong>📍 To:</strong> ${ticket.toStation}</p>
+            <p><strong>📅⏰ Date & Time:</strong> ${formatTicketDate(ticket)}</p>
+            <p><strong>📱 Mobile:</strong> ${ticket.mobile}</p>
+            <p><strong>🪑 Seat No.:</strong> ${ticket.seatNumber}</p>
+            <p><strong>💺 Class:</strong> ${ticket.travelClass}</p>
+            <center>
+              <button class="cancel-btn" onclick="cancelTicket('${ticketId}')">Cancel Ticket</button>
+            </center>
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById('tickets-container').innerHTML = `<p class="no-tickets">Failed to load tickets.</p>`;
+  }
+}
+
+async function cancelTicket(ticketId) {
+  if (!ticketId) {
+    alert("Ticket ID not found!");
+    return;
+  }
+
+  if (!confirm('Are you sure you want to cancel this ticket?')) return;
+
+  try {
+    const res = await fetch(`http://localhost:5858/api/tickets/cancel/${ticketId}`, {
+      method: 'DELETE',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const data = await res.json();
+    if (res.ok && data.success) {
+      alert('Ticket cancelled successfully!');
+      fetchTickets(); 
+    } else {
+      alert(data.message || 'Failed to cancel ticket.');
+    }
+  } catch(err) {
+    console.error(err);
+    alert('Something went wrong.');
+  }
+}
+
+fetchTickets();
+</script>
+</body>
+</html>
